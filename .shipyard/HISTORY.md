@@ -1,8 +1,6 @@
 # Shipyard History
 
-## 2026-03-21 — Project Initialized
-
-- **Status:** ready
+## 2026-03-21T12:45:00Z — Re-initialized
 - **Phase:** 1
-- **Message:** Project initialized with default recommended settings
-- **Config:** Interactive mode, per-task commits, detailed reviews, all quality gates enabled, default model routing, auto context loading
+- **Status:** ready
+- **Message:** Project initialized with interactive mode, per-task commits, detailed review, all quality gates enabled, default model routing, auto context loading
