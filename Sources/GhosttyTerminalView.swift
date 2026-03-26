@@ -6159,6 +6159,10 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
 
     // MARK: - Mouse Handling
 
+    /// Tracks whether rightMouseDown was handled by PuTTY-style paste,
+    /// so rightMouseUp can suppress the event regardless of modifier changes.
+    private var rightMouseHandledByPaste = false
+
     #if DEBUG
     private func debugModifierString(_ flags: NSEvent.ModifierFlags) -> String {
         [
@@ -6213,27 +6217,51 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
 
     override func rightMouseDown(with event: NSEvent) {
         guard let surface = surface else { return }
-        if !ghostty_surface_mouse_captured(surface) {
+
+        // When mouse is captured by a TUI app, forward raw right-click
+        if ghostty_surface_mouse_captured(surface) {
             requestPointerFocusRecovery()
-            super.rightMouseDown(with: event)
+            window?.makeFirstResponder(self)
+            let point = convert(event.locationInWindow, from: nil)
+            ghostty_surface_mouse_pos(surface, point.x, bounds.height - point.y, modsFromEvent(event))
+            _ = ghostty_surface_mouse_button(surface, GHOSTTY_MOUSE_PRESS, GHOSTTY_MOUSE_RIGHT, modsFromEvent(event))
             return
         }
 
+        // PuTTY-style right-click paste (Ctrl+right-click falls through to context menu)
+        if RightClickPasteSettings.isEnabled() && !event.modifierFlags.contains(.control) {
+            rightMouseHandledByPaste = true
+            requestPointerFocusRecovery()
+            window?.makeFirstResponder(self)
+            if ghostty_surface_has_selection(surface) {
+                copy(nil)
+                _ = ghostty_surface_clear_selection(surface)
+            } else {
+                paste(nil)
+            }
+            return
+        }
+        rightMouseHandledByPaste = false
+
         requestPointerFocusRecovery()
-        window?.makeFirstResponder(self)
-        let point = convert(event.locationInWindow, from: nil)
-        ghostty_surface_mouse_pos(surface, point.x, bounds.height - point.y, modsFromEvent(event))
-        _ = ghostty_surface_mouse_button(surface, GHOSTTY_MOUSE_PRESS, GHOSTTY_MOUSE_RIGHT, modsFromEvent(event))
+        super.rightMouseDown(with: event)
     }
 
     override func rightMouseUp(with event: NSEvent) {
         guard let surface = surface else { return }
-        if !ghostty_surface_mouse_captured(surface) {
-            super.rightMouseUp(with: event)
+
+        if ghostty_surface_mouse_captured(surface) {
+            _ = ghostty_surface_mouse_button(surface, GHOSTTY_MOUSE_RELEASE, GHOSTTY_MOUSE_RIGHT, modsFromEvent(event))
             return
         }
 
-        _ = ghostty_surface_mouse_button(surface, GHOSTTY_MOUSE_RELEASE, GHOSTTY_MOUSE_RIGHT, modsFromEvent(event))
+        // When PuTTY-style paste handled the down event, suppress the up to avoid ghost menu
+        if rightMouseHandledByPaste {
+            rightMouseHandledByPaste = false
+            return
+        }
+
+        super.rightMouseUp(with: event)
     }
 
     override func otherMouseDown(with event: NSEvent) {
@@ -6261,6 +6289,11 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     override func menu(for event: NSEvent) -> NSMenu? {
         guard let surface = surface else { return nil }
         if ghostty_surface_mouse_captured(surface) {
+            return nil
+        }
+
+        // PuTTY-style: suppress context menu unless Ctrl is held
+        if RightClickPasteSettings.isEnabled() && !event.modifierFlags.contains(.control) {
             return nil
         }
 
