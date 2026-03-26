@@ -96,6 +96,15 @@ enum PaneFirstClickFocusSettings {
     }
 }
 
+enum RightClickPasteSettings {
+    static let enabledKey = "rightClickPaste.enabled"
+    static let defaultEnabled = false
+
+    static func isEnabled(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: enabledKey) as? Bool ?? defaultEnabled
+    }
+}
+
 enum UITestLaunchManifest {
     static let argumentName = "-cmuxUITestLaunchManifest"
 
@@ -3849,6 +3858,8 @@ struct SettingsView: View {
     private var closeWorkspaceOnLastSurfaceShortcut = LastSurfaceCloseShortcutSettings.defaultValue
     @AppStorage(PaneFirstClickFocusSettings.enabledKey)
     private var paneFirstClickFocusEnabled = PaneFirstClickFocusSettings.defaultEnabled
+    @AppStorage(RightClickPasteSettings.enabledKey)
+    private var rightClickPasteEnabled = RightClickPasteSettings.defaultEnabled
     @AppStorage(WorkspaceAutoReorderSettings.key) private var workspaceAutoReorder = WorkspaceAutoReorderSettings.defaultValue
     @AppStorage(SidebarWorkspaceDetailSettings.hideAllDetailsKey)
     private var sidebarHideAllDetails = SidebarWorkspaceDetailSettings.defaultHideAllDetails
@@ -3953,6 +3964,19 @@ struct SettingsView: View {
         return String(
             localized: "settings.app.paneFirstClickFocus.subtitleOff",
             defaultValue: "When cmux is inactive, the first click only activates the window. Click again to focus the pane."
+        )
+    }
+
+    private var rightClickPasteSubtitle: String {
+        if rightClickPasteEnabled {
+            return String(
+                localized: "settings.app.rightClickPaste.subtitleOn",
+                defaultValue: "Right-click copies selected text or pastes from the system clipboard (PuTTY-style). Ctrl+right-click opens the context menu."
+            )
+        }
+        return String(
+            localized: "settings.app.rightClickPaste.subtitleOff",
+            defaultValue: "Right-click opens the context menu with Copy, Paste, and Split options."
         )
     }
 
@@ -4442,6 +4466,20 @@ struct SettingsView: View {
                                 .controlSize(.small)
                                 .accessibilityLabel(
                                     String(localized: "settings.app.paneFirstClickFocus", defaultValue: "Focus Pane on First Click")
+                                )
+                        }
+
+                        SettingsCardDivider()
+
+                        SettingsCardRow(
+                            String(localized: "settings.app.rightClickPaste", defaultValue: "Right-Click Paste"),
+                            subtitle: rightClickPasteSubtitle
+                        ) {
+                            Toggle("", isOn: $rightClickPasteEnabled)
+                                .labelsHidden()
+                                .controlSize(.small)
+                                .accessibilityLabel(
+                                    String(localized: "settings.app.rightClickPaste", defaultValue: "Right-Click Paste")
                                 )
                         }
 
@@ -5639,6 +5677,7 @@ struct SettingsView: View {
         defaults.removeObject(forKey: WorkspaceButtonFadeSettings.legacyPaneTabBarControlsVisibilityModeKey)
         closeWorkspaceOnLastSurfaceShortcut = LastSurfaceCloseShortcutSettings.defaultValue
         paneFirstClickFocusEnabled = PaneFirstClickFocusSettings.defaultEnabled
+        rightClickPasteEnabled = RightClickPasteSettings.defaultEnabled
         workspaceAutoReorder = WorkspaceAutoReorderSettings.defaultValue
         sidebarHideAllDetails = SidebarWorkspaceDetailSettings.defaultHideAllDetails
         sidebarShowNotificationMessage = SidebarWorkspaceDetailSettings.defaultShowNotificationMessage

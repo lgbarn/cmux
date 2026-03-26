@@ -45313,6 +45313,57 @@
         }
       }
     },
+    "settings.app.rightClickPaste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right-Click Paste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右クリックで貼り付け"
+          }
+        }
+      }
+    },
+    "settings.app.rightClickPaste.subtitleOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right-click opens the context menu with Copy, Paste, and Split options."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右クリックでコピー、貼り付け、分割オプションを含むコンテキストメニューを表示します。"
+          }
+        }
+      }
+    },
+    "settings.app.rightClickPaste.subtitleOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right-click copies selected text or pastes from the system clipboard (PuTTY-style). Ctrl+right-click opens the context menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右クリックで選択テキストをコピー、またはシステムクリップボードから貼り付けます（PuTTY風）。Ctrl+右クリックでコンテキストメニューを表示します。"
+          }
+        }
+      }
+    },
     "settings.app.reorderOnNotification": {
       "extractionState": "manual",
       "localizations": {
